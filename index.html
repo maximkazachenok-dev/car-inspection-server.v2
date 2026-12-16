@@ -168,7 +168,7 @@
   input[type="date"] { line-height: var(--control-h); min-width: 0; }
   input::placeholder, textarea::placeholder { color: var(--text-3); opacity: 1; }
   input:focus, textarea:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--primary-ring); }
-  input[type="file"].cam, input[type="file"]#db-file { display: none; }
+  input[type="file"].cam { display: none; }
 
   /* Автодополнение */
   .autocomplete-wrap { position: relative; }
@@ -640,22 +640,6 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 
-  /* ===== Выбор из списка (ТС, водитель) ===== */
-  .picker {
-    display: flex; align-items: center; gap: var(--s3); width: 100%;
-    min-height: var(--control-h); padding: var(--s2) var(--s4);
-    border: 1.5px solid var(--border); border-radius: var(--r-md);
-    background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer;
-    transition: border-color .15s, background .15s;
-  }
-  .picker:active { border-color: var(--primary); }
-  .picker-main { flex: 1; min-width: 0; }
-  .picker-value { display: block; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .picker-sub { display: block; font-size: 12px; color: var(--text-3); }
-  .picker-sub:empty { display: none; }
-  .picker.empty .picker-value { color: var(--text-3); font-weight: 500; }
-  .picker-chev { width: 18px; height: 18px; color: var(--text-3); flex-shrink: 0; }
-
   .status-note { margin-top: var(--s2); padding: var(--s3) var(--s3); border-radius: var(--r-sm); font-size: 14px; line-height: 1.4; }
   .status-note.error { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
   .status-note.info  { background: var(--primary-soft); color: var(--primary); }
@@ -664,41 +648,6 @@
   .field-hint.warn { color: var(--warn); font-weight: 600; }
   .field-hint.error { color: var(--danger); font-weight: 600; }
 
-  .picker-overlay {
-    position: fixed; inset: 0; z-index: 320; display: none; align-items: flex-end; justify-content: center;
-    background: rgba(15, 31, 58, .45);
-  }
-  .picker-overlay.open { display: flex; }
-  .picker-sheet {
-    width: 100%; max-width: 520px; max-height: 86vh; max-height: 86dvh; display: flex; flex-direction: column;
-    background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-lg);
-    padding-bottom: var(--safe-bottom); animation: sheet-in .24s var(--ease);
-  }
-  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @media (min-width: 560px) { .picker-overlay { align-items: center; } .picker-sheet { border-radius: 24px; } }
-  .picker-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s5) var(--s5) var(--s3); }
-  .picker-title { font-size: 18px; font-weight: 700; }
-  .picker-close { width: 36px; height: 36px; border: none; border-radius: 50%; background: var(--surface-2); color: var(--text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .picker-close svg { width: 18px; height: 18px; }
-  .picker-search { position: relative; padding: 0 var(--s5) var(--s3); }
-  .picker-search .ico { position: absolute; left: calc(var(--s5) + 14px); top: 16px; width: 18px; height: 18px; color: var(--text-3); }
-  .picker-search input[type="text"] { padding-left: 44px; height: 48px; }
-  .picker-note { margin: 0 var(--s5) var(--s2); font-size: 13px; color: var(--warn); }
-  .picker-note:empty { display: none; }
-  .picker-list { overflow-y: auto; padding: 0 var(--s3) var(--s4); -webkit-overflow-scrolling: touch; }
-  .picker-item {
-    display: flex; align-items: center; gap: var(--s3); width: 100%; padding: var(--s3); border: none;
-    border-radius: var(--r-sm); background: none; text-align: left; color: var(--text); cursor: pointer;
-  }
-  .picker-item:active, .picker-item:hover { background: var(--surface-2); }
-  .picker-item.selected { background: var(--primary-soft); }
-  .picker-item-main { flex: 1; min-width: 0; }
-  .picker-item-title { display: block; font-size: 16px; font-weight: 600; }
-  .picker-item-sub { display: block; font-size: 13px; color: var(--text-3); }
-  .picker-item-sub.busy { color: var(--warn); }
-  .picker-item .tick { width: 20px; height: 20px; color: var(--primary); visibility: hidden; flex-shrink: 0; }
-  .picker-item.selected .tick { visibility: visible; }
-  .picker-empty { padding: var(--s6) var(--s4); text-align: center; color: var(--text-3); font-size: 14px; }
   .result-distance { font-size: 15px; font-weight: 700; color: var(--text); }
 </style>
 </head>
@@ -807,7 +756,7 @@
     <!-- Секция: Справочники -->
     <div class="admin-section">
       <div class="admin-section-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Транспорт и водители</div>
-      <div class="admin-section-desc">Списки ТС и водителей ведутся на сайте «Карточки ТС». Телефон загружает их автоматически при каждом осмотре.</div>
+      <div class="admin-section-desc">Госномер и ФИО вводятся вручную. При отправке осмотра новые ТС и водители автоматически добавляются на портал.</div>
     </div>
 
     <!-- Секция: Управление ТМЦ -->
@@ -871,31 +820,6 @@
   </div>
 </div>
 
-<!-- Модальное окно базы -->
-<div class="modal-overlay" id="db-modal" onclick="if(event.target===this)closeDbModal()">
-  <div class="modal-box">
-    <div class="modal-title">База водителей и ТС</div>
-    <div class="modal-desc">Загрузите Excel или CSV файл.<br>Колонка 1 — ФИО, Колонка 2 — Гос. номер</div>
-    <div class="modal-count" id="db-count">0 записей</div>
-    <button class="btn-upload" onclick="document.getElementById('db-file').click()">Загрузить список (Excel / CSV)</button>
-    <input type="file" id="db-file" accept=".csv,.xlsx,.xls" onchange="loadDatabase(this)">
-    <button class="modal-close" onclick="closeDbModal()">Закрыть</button>
-  </div>
-</div>
-
-<!-- ===== Окно выбора ТС / водителя ===== -->
-<div class="picker-overlay" id="picker-overlay" onclick="if(event.target===this)closePicker()">
-  <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
-    <div class="picker-head">
-      <div class="picker-title" id="picker-title">Выберите</div>
-      <button type="button" class="picker-close" onclick="closePicker()" aria-label="Закрыть"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-    </div>
-    <div class="picker-search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="picker-search" placeholder="Поиск" autocomplete="off" oninput="renderPickerList()"></div>
-    <div class="picker-note" id="picker-note"></div>
-    <div class="picker-list" id="picker-list"></div>
-  </div>
-</div>
-
 <!-- ЭКРАН 1 -->
 <div class="screen" id="screen1">
   <div class="card">
@@ -909,18 +833,14 @@
   <div class="card">
     <div class="card-title">Транспорт и водитель</div>
 
-    <label id="label-gosnomer">Гос. номер авто</label>
-    <button type="button" class="picker empty" id="vehicle-picker" onclick="openPicker('vehicle')">
-      <span class="picker-main"><span class="picker-value">Выберите из списка</span><span class="picker-sub"></span></span><svg class="picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <input type="hidden" id="gosnomer">
+    <label id="label-gosnomer" for="gosnomer">Гос. номер авто</label>
+    <input type="text" id="gosnomer" placeholder="Введите госномер" required maxlength="32"
+           autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="plateChanged()">
     <div class="status-note" id="vehicle-status" style="display:none"></div>
 
-    <label>Водитель</label>
-    <button type="button" class="picker empty" id="driver-picker" onclick="openPicker('driver')">
-      <span class="picker-main"><span class="picker-value">Выберите себя из списка</span><span class="picker-sub"></span></span><svg class="picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <input type="hidden" id="fio">
+    <label for="fio">Водитель</label>
+    <input type="text" id="fio" placeholder="Введите ФИО водителя" required maxlength="160"
+           autocomplete="off" autocapitalize="words" oninput="updateVehicleStatus()">
   </div>
 
   <div class="card">
@@ -1072,7 +992,6 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script>
 // Иконки интерфейса
@@ -1090,7 +1009,6 @@ const APP_TOKEN  = (window.APP_CONFIG || {}).APP_TOKEN || '';   // задаёт�
 
 let selectedType = '';
 const photos = {};
-let database = [];
 
 // Дата по умолчанию
 const today = new Date();
@@ -1098,76 +1016,6 @@ const dd = String(today.getDate()).padStart(2,'0');
 const mm = String(today.getMonth()+1).padStart(2,'0');
 const yyyy = today.getFullYear();
 document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
-
-// Загрузить базу из localStorage
-try {
-  const saved = localStorage.getItem('car_db');
-  if (saved) { database = JSON.parse(saved); updateDbCount(); }
-} catch(e) {}
-
-// ===== БАЗА ДАННЫХ =====
-function loadDatabase(input) {
-  // Перенаправляем в админ-панель
-  adminLoadDatabase(input);
-}
-
-function acGetList(field) {
-  return document.getElementById('ac-' + field) || document.getElementById(field + '-list');
-}
-
-function acSearch(field) {
-  const val = document.getElementById(field).value.trim().toLowerCase();
-  const list = acGetList(field);
-  if (!list) return;
-  if (!val || val.length < 1 || !driverDatabase.length) { list.style.display = 'none'; return; }
-
-  let matches = [];
-  if (field === 'fio') {
-    // Поиск только по ФИО, показываем только ФИО
-    matches = driverDatabase
-      .filter(d => d.fio && d.fio.toLowerCase().includes(val))
-      .slice(0, 6);
-    list.innerHTML = matches.map(d => {
-      const safe = d.fio.replace(/'/g, "\\'");
-      return `<div class="ac-item" onclick="acSelectFio('${safe}')">
-        <span>${d.fio}</span>
-      </div>`;
-    }).join('');
-  } else if (field === 'gosnomer') {
-    // Поиск только по гос. номеру, показываем только гос. номер
-    matches = driverDatabase
-      .filter(d => d.gosnomer && d.gosnomer.toLowerCase().includes(val))
-      .slice(0, 6);
-    list.innerHTML = matches.map(d => {
-      const safe = d.gosnomer.replace(/'/g, "\\'");
-      return `<div class="ac-item" onclick="acSelectGos('${safe}')">
-        <span>${d.gosnomer}</span>
-      </div>`;
-    }).join('');
-  }
-
-  list.style.display = matches.length ? 'block' : 'none';
-}
-
-function acSelectFio(fio) {
-  document.getElementById('fio').value = fio;
-  const list = acGetList('fio');
-  if (list) list.style.display = 'none';
-}
-
-function acSelectGos(gosnomer) {
-  document.getElementById('gosnomer').value = gosnomer.toUpperCase();
-  const list = acGetList('gosnomer');
-  if (list) list.style.display = 'none';
-}
-
-function acHide(field) {
-  setTimeout(() => {
-    const list = acGetList(field);
-    if (list) list.style.display = 'none';
-  }, 200);
-}
-
 
 function selectType(type) {
   selectedType = type;
@@ -1183,8 +1031,8 @@ function goToPhotos() {
   const date    = document.getElementById('date').value;
 
   if (!selectedType)      { alert('Выберите тип осмотра'); return; }
-  if (!selectedVehicleId) { alert('Выберите ТС из списка'); return; }
-  if (!selectedDriverId)  { alert('Выберите водителя из списка'); return; }
+  if (!normPlate(gos)) { alert('Введите госномер'); return; }
+  if (!fio) { alert('Введите ФИО водителя'); return; }
   updateVehicleStatus();
   if (vehicleBlockMsg)    { alert(vehicleBlockMsg); return; }
   if (!mileage && vehicleType === 'truck') { alert('Введите пробег'); return; }
@@ -1302,8 +1150,9 @@ async function sendReport() {
   const dateStr = `${d}.${m}.${y}`;
 
   const formData = new FormData();
-  formData.append('vehicle_id', selectedVehicleId);
-  formData.append('driver_id', selectedDriverId);
+  formData.append('plate', gos);
+  formData.append('vehicle_kind', vehicleType);
+  formData.append('full_name', fio.replace(/\s+/g, ' '));
   formData.append('kind', selectedType === 'сдача' ? 'return' : 'acceptance');
   // Время осмотра: выбранная дата + текущее время телефона
   const now = new Date();
@@ -1365,7 +1214,7 @@ async function sendReport() {
     });
     if (resp.status === 429) { showError('Слишком много отправок подряд. Подождите несколько минут и попробуйте снова.'); return; }
     const result = await resp.json();
-    if (result.ok) { showSuccess(fio, gos, dateStr, mileage, result); loadDirectory(); }
+    if (result.ok) { showSuccess(fio, gos, dateStr, mileage, result); }
     else showError(result.error || 'Неизвестная ошибка');
   } catch(e) {
     showError('Нет соединения с сервером. Проверьте интернет.');
@@ -1410,8 +1259,7 @@ function resetApp() {
   ['fio','gosnomer','mileage','moto-hours'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value = '';
   });
-  selectedVehicleId = '';
-  syncPickers();
+  plateChanged();
   ['btn-priem','btn-sdacha'].forEach(id => document.getElementById(id).classList.remove('selected'));
   // Сброс чекбоксов документов
   ['doc-ok','doc-warn','doc-bad'].forEach(id => {
@@ -1485,14 +1333,6 @@ function showScreen(id) {
   // Кнопка админа — только на главном экране
   const btnAdmin = document.getElementById('btn-admin');
   if (btnAdmin) btnAdmin.style.display = (id === 'screen0') ? 'flex' : 'none';
-}
-
-// ===== МОДАЛЬНОЕ ОКНО БАЗЫ =====
-function openDbModal() {
-  document.getElementById('db-modal').classList.add('open');
-}
-function closeDbModal() {
-  document.getElementById('db-modal').classList.remove('open');
 }
 
 // ===== Тип прицепа =====
@@ -1580,6 +1420,7 @@ function setDisabled(id, val) { const el = $safe(id); if (el) el.disabled = val;
 function setValue(id, val) { const el = $safe(id); if (el) el.value = val; }
 
 function selectVehicle(type) {
+  if (vehicleType !== type) setValue('gosnomer', '');
   vehicleType = type;
 
   if (type === 'trailer') {
@@ -1618,9 +1459,8 @@ function selectVehicle(type) {
   updateProgress();
   renderTmcSection();
   renderExtraFields();
-  syncPickers();
+  plateChanged();
   showScreen('screen1');
-  loadDirectory();
 }
 
 // ===== Блок проверки =====
@@ -2024,92 +1864,8 @@ function changeAdminPassword() {
   setTimeout(() => statusEl.style.display = 'none', 3000);
 }
 
-// ===== База водителей (перенесена в админ) =====
-let driverDatabase = [];
-
-function adminLoadDatabase(input) {
-  if (!input.files || !input.files[0]) return;
-  const file = input.files[0];
-  const name = file.name.toLowerCase();
-  const statusEl = document.getElementById('admin-db-status');
-
-  if (name.endsWith('.csv')) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const lines = e.target.result.split('\n').filter(l => l.trim());
-      driverDatabase = lines.map(l => {
-        const parts = l.split(',');
-        return { fio: (parts[0]||'').trim().replace(/"/g,''), gosnomer: (parts[1]||'').trim().replace(/"/g,'') };
-      }).filter(d => d.fio);
-      saveAndShowDb(statusEl, file.name);
-    };
-    reader.readAsText(file, 'utf-8');
-  } else {
-    // XLSX через SheetJS
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        driverDatabase = rows.map(r => ({
-          fio: String(r[0]||'').trim(),
-          gosnomer: String(r[1]||'').trim()
-        })).filter(d => d.fio && d.fio !== 'undefined');
-        saveAndShowDb(statusEl, file.name);
-      } catch(e) {
-        statusEl.style.display = 'block';
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = 'Ошибка чтения файла: ' + e.message;
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  }
-}
-
-function saveAndShowDb(statusEl, fileName) {
-  try { localStorage.setItem('driverDb', JSON.stringify(driverDatabase)); } catch(e) {}
-  statusEl.style.display = 'block';
-  statusEl.style.color = '#16a34a';
-  statusEl.textContent = `✅ Загружено ${driverDatabase.length} записей из ${fileName}`;
-  renderAdminDbPreview();
-}
-
-function adminClearDatabase() {
-  if (!confirm('Очистить базу водителей?')) return;
-  driverDatabase = [];
-  localStorage.removeItem('driverDb');
-  const statusEl = document.getElementById('admin-db-status');
-  statusEl.style.display = 'block';
-  statusEl.style.color = '#dc2626';
-  statusEl.textContent = 'База водителей очищена';
-  renderAdminDbPreview();
-}
-
-function renderAdminDbPreview() {
-  const previewEl = document.getElementById('admin-db-preview');
-  if (!driverDatabase.length) {
-    previewEl.innerHTML = '<div class="admin-list"><div class="admin-empty">База пустая — загрузите файл</div></div>';
-    return;
-  }
-  const show = driverDatabase.slice(0, 5);
-  let html = `<div class="admin-preview-cap">Первые записи (всего: ${driverDatabase.length}):</div>`;
-  html += '<div class="admin-list">';
-  show.forEach(d => {
-    html += `<div class="admin-preview-row">${d.fio}${d.gosnomer ? ' — ' + d.gosnomer : ''}</div>`;
-  });
-  if (driverDatabase.length > 5) html += `<div class="admin-preview-more">...ещё ${driverDatabase.length-5} записей</div>`;
-  html += '</div>';
-  previewEl.innerHTML = html;
-}
-
-// Загружаем базу и конфигурацию ТМЦ при старте
+// Загружаем конфигурацию ТМЦ при старте
 (function() {
-  try {
-    const saved = localStorage.getItem('driverDb');
-    if (saved) driverDatabase = JSON.parse(saved);
-  } catch(e) {}
   loadTmcConfig();
   loadPhotoConfig();
   loadExtraFieldsConfig();
@@ -2248,22 +2004,10 @@ function getVoiceText() {
   // Возвращаем DOM-значение если есть, иначе из резервной переменной
   return domVal || voiceStored;
 }
-// ===== Справочник ТС и водителей (ведётся на сайте «Карточки ТС») =====
+// Подсказки по введённому номеру
 const API_BASE = SERVER_URL.replace(/\/submit\/?$/, '');
-const DIR_CACHE_KEY = 'directoryCache';
-const MY_DRIVER_KEY = 'myDriverId';
-let directory = { vehicles: [], drivers: [], loadedAt: null, offline: false, loading: false };
-let selectedVehicleId = '';
-let selectedDriverId = '';
 let vehicleBlockMsg = '';
 let valueErrorMsg = '';
-let pickerKind = '';
-try { selectedDriverId = localStorage.getItem(MY_DRIVER_KEY) || ''; } catch (e) {}
-try {
-  const cached = JSON.parse(localStorage.getItem(DIR_CACHE_KEY) || 'null');
-  if (cached && Array.isArray(cached.vehicles)) directory = { ...directory, ...cached, offline: true };
-} catch (e) {}
-
 const PLATE_LOOKALIKES = { 'А':'A','В':'B','Е':'E','Ё':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','У':'Y','Х':'X','І':'I' };
 function normPlate(s) {
   return String(s || '').toUpperCase().split('').map(ch => PLATE_LOOKALIKES[ch] || ch).join('').replace(/[^0-9A-ZА-ЯЁ]/g, '');
@@ -2276,114 +2020,36 @@ function fmtDay(iso) {
   const dt = new Date(iso);
   return isNaN(dt) ? '' : dt.toLocaleDateString('ru', { day: '2-digit', month: '2-digit' });
 }
-function getVehicle(id) { return directory.vehicles.find(v => v.id === id); }
-function getDriver(id) { return directory.drivers.find(d => d.id === id); }
+let vehicleStatus = null;
+let statusTimer;
+let statusVersion = 0;
 
-async function loadDirectory() {
-  directory.loading = true;
-  if (pickerKind) renderPickerList();
-  try {
-    const resp = await fetch(API_BASE + '/api/directory', { headers: { 'X-App-Token': APP_TOKEN }, cache: 'no-store' });
-    const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || 'Ошибка');
-    directory = { vehicles: data.vehicles || [], drivers: data.drivers || [],
-                  loadedAt: new Date().toISOString(), offline: false, loading: false };
-    try { localStorage.setItem(DIR_CACHE_KEY, JSON.stringify({ vehicles: directory.vehicles, drivers: directory.drivers, loadedAt: directory.loadedAt })); } catch (e) {}
-  } catch (e) {
-    directory.offline = true;
-    directory.loading = false;
-  }
-  syncPickers();
-  if (pickerKind) renderPickerList();
-}
-
-function setPickerText(kind, text, sub) {
-  const btn = document.getElementById(kind + '-picker');
-  if (!btn) return;
-  btn.classList.toggle('empty', !text);
-  btn.querySelector('.picker-value').textContent = text || (kind === 'vehicle' ? 'Выберите из списка' : 'Выберите себя из списка');
-  btn.querySelector('.picker-sub').textContent = sub || '';
-}
-
-function syncPickers() {
-  const loaded = directory.vehicles.length || directory.drivers.length;
-  const v = getVehicle(selectedVehicleId);
-  if (selectedVehicleId && loaded && (!v || v.kind !== vehicleType)) selectedVehicleId = '';
-  if (selectedDriverId && directory.drivers.length && !getDriver(selectedDriverId)) selectedDriverId = '';
-  const vv = getVehicle(selectedVehicleId), dd = getDriver(selectedDriverId);
-  setPickerText('vehicle', vv ? vv.plate : '', vv && vv.model ? vv.model : '');
-  setPickerText('driver', dd ? dd.full_name : '', dd ? 'Нажмите, чтобы сменить' : '');
-  document.getElementById('gosnomer').value = vv ? vv.plate : '';
-  document.getElementById('fio').value = dd ? dd.full_name : '';
+function plateChanged() {
+  const version = ++statusVersion;
+  clearTimeout(statusTimer);
+  vehicleStatus = null;
   updateVehicleStatus();
+  const plate = normPlate(document.getElementById('gosnomer').value);
+  if (!plate || !SERVER_URL) return;
+  statusTimer = setTimeout(async () => {
+    try {
+      const resp = await fetch(API_BASE + '/api/vehicle-status?plate=' + encodeURIComponent(plate),
+        { headers: { 'X-App-Token': APP_TOKEN }, cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (version !== statusVersion) return;
+      vehicleStatus = data.vehicle;
+      updateVehicleStatus();
+    } catch (e) {
+      // Без связи форму можно заполнить. Сервер повторит проверки при отправке.
+    }
+  }, 450);
 }
 
-function openPicker(kind) {
-  pickerKind = kind;
-  document.getElementById('picker-title').textContent =
-    kind === 'vehicle' ? (vehicleType === 'trailer' ? 'Выберите прицеп' : 'Выберите автомобиль') : 'Выберите себя';
-  const search = document.getElementById('picker-search');
-  search.value = '';
-  search.placeholder = kind === 'vehicle' ? 'Поиск по номеру' : 'Поиск по фамилии';
-  renderPickerList();
-  document.getElementById('picker-overlay').classList.add('open');
-  if (!directory.vehicles.length && !directory.loading) loadDirectory();
+function normName(name) {
+  return (name || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 }
 
-function closePicker() {
-  pickerKind = '';
-  document.getElementById('picker-overlay').classList.remove('open');
-}
-
-function renderPickerList() {
-  const list = document.getElementById('picker-list');
-  const note = document.getElementById('picker-note');
-  const q = document.getElementById('picker-search').value.trim();
-  note.textContent = directory.offline && directory.loadedAt
-    ? 'Нет связи с сервером — показан список, сохранённый ' + new Date(directory.loadedAt).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-    : '';
-  let items = [];
-  if (pickerKind === 'vehicle') {
-    const nq = normPlate(q), lq = q.toLowerCase();
-    items = directory.vehicles.filter(v => v.kind === vehicleType)
-      .filter(v => !q || normPlate(v.plate).includes(nq) || String(v.model || '').toLowerCase().includes(lq))
-      .map(v => ({
-        id: v.id, title: v.plate,
-        sub: v.open_session_id ? `На линии: ${v.open_driver_name || 'водитель'}${v.open_since ? ' с ' + fmtDay(v.open_since) : ''}` : (v.model || 'Свободно'),
-        busy: !!v.open_session_id, selected: v.id === selectedVehicleId }));
-  } else {
-    const lq = q.toLowerCase().replace(/ё/g, 'е');
-    items = directory.drivers
-      .filter(d => !lq || d.full_name.toLowerCase().replace(/ё/g, 'е').includes(lq))
-      .map(d => ({ id: d.id, title: d.full_name, sub: '', busy: false, selected: d.id === selectedDriverId }));
-  }
-  if (!items.length) {
-    const empty = directory.loading ? 'Загружаем список…'
-      : (pickerKind === 'vehicle' ? !directory.vehicles.some(v => v.kind === vehicleType) : !directory.drivers.length)
-        ? (directory.offline ? 'Нет связи с сервером. Проверьте интернет и откройте список снова.' : 'Список пуст. Его заполняет администратор на сайте «Карточки ТС».')
-        : 'Ничего не найдено';
-    list.innerHTML = `<div class="picker-empty">${empty}</div>`;
-    return;
-  }
-  list.innerHTML = items.map(it => `
-    <button type="button" class="picker-item${it.selected ? ' selected' : ''}" onclick="pickItem('${it.id}')">
-      <span class="picker-item-main"><span class="picker-item-title">${escHtml(it.title)}</span>${it.sub ? `<span class="picker-item-sub${it.busy ? ' busy' : ''}">${escHtml(it.sub)}</span>` : ''}</span>
-      <span class="tick">${UI_ICON.check}</span>
-    </button>`).join('');
-}
-
-function pickItem(id) {
-  if (pickerKind === 'vehicle') {
-    selectedVehicleId = id;
-  } else {
-    selectedDriverId = id;
-    try { localStorage.setItem(MY_DRIVER_KEY, id); } catch (e) {}
-  }
-  closePicker();
-  syncPickers();
-}
-
-// Статус ТС, подсказки и проверка пробега / моточасов
 function updateVehicleStatus() {
   const box = document.getElementById('vehicle-status');
   const mileageHint = document.getElementById('mileage-hint');
@@ -2392,12 +2058,15 @@ function updateVehicleStatus() {
   vehicleBlockMsg = '';
   valueErrorMsg = '';
   let note = '', noteKind = '', hint = '', hintKind = '';
-  const v = getVehicle(selectedVehicleId);
+  const v = vehicleStatus;
   const isTrailer = vehicleType === 'trailer';
   const useMoto = isTrailer && trailerType === 'реф';
   const unit = isTrailer ? 'м/ч' : 'км';
 
-  if (v && selectedType) {
+  if (v && v.kind !== vehicleType) {
+    vehicleBlockMsg = 'Номер зарегистрирован для другого типа ТС. Проверьте номер и тип ТС.';
+    note = vehicleBlockMsg; noteKind = 'error';
+  } else if (v && selectedType) {
     const open = !!v.open_session_id;
     const since = v.open_since ? fmtDay(v.open_since) : '';
     const start = isTrailer ? v.open_start_moto : v.open_start_mileage;
@@ -2413,7 +2082,8 @@ function updateVehicleStatus() {
     } else {
       if (open) {
         if (start != null && (!isTrailer || useMoto)) hint = `При приёмке: ${fmtNum(start)} ${unit}`;
-        if (v.open_driver_id && selectedDriverId && v.open_driver_id !== selectedDriverId) {
+        const name = normName(document.getElementById('fio').value);
+        if (v.open_driver_name && name && normName(v.open_driver_name) !== name) {
           note = `ТС принимал: ${v.open_driver_name || 'другой водитель'}${since ? ' ' + since : ''}. Сдача будет отмечена «сдал другой водитель».`;
           noteKind = 'info';
         }

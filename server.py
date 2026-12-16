@@ -13,7 +13,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
-from sessions import decide, normalize_plate, fmt_km
+from sessions import decide, normalize_name, normalize_plate, fmt_km
 from supa import Supa, SupaError, make_thumbnail
 from notify import (Telegram, escape_markdown, compress_image, is_valid_image,
                     analyze_photos_with_ai, compare_inspections_with_ai)
@@ -186,6 +186,41 @@ def directory():
     return jsonify({'ok': True, 'vehicles': vehicles, 'drivers': drivers})
 
 
+@app.get('/api/vehicle-status')
+@limiter.limit('600 per hour')
+def vehicle_status():
+    if not authorized():
+        return fail('Unauthorized', 401)
+    plate = normalize_plate(request.args.get('plate'))
+    if not plate:
+        return fail('Введите госномер', 400)
+    try:
+        rows = db.select('v_vehicles', {
+            'plate_norm': f'eq.{plate}', 'is_active': 'eq.true',
+            'select': 'kind,open_session_id,open_driver_name,open_since,open_start_mileage,'
+                      'open_start_moto,last_return_mileage,last_return_moto'})
+    except SupaError:
+        return fail('Не удалось проверить статус ТС', 502)
+    return jsonify(ok=True, vehicle=rows[0] if rows else None)
+
+
+def lookup(table, key, value):
+    rows = db.select(table, {key: f'eq.{value}', 'limit': '1'})
+    return rows[0] if rows else None
+
+
+def insert_or_reload(table, key, row):
+    """Другой телефон мог сохранить ту же запись между поиском и вставкой."""
+    try:
+        return db.insert(table, row)[0]
+    except SupaError as e:
+        if e.is_unique_violation:
+            existing = lookup(table, key, row[key])
+            if existing:
+                return existing
+        raise
+
+
 @app.route('/submit', methods=['POST'])
 @limiter.limit('60 per hour')
 def submit():
@@ -195,35 +230,19 @@ def submit():
     vehicle_id = f.get('vehicle_id', '').strip()
     driver_id = f.get('driver_id', '').strip()
     kind = f.get('kind', '').strip()
-    if not vehicle_id or not driver_id:
-        return fail('Выберите ТС и водителя из списка. Если списка нет — обновите приложение.', 400)
-
-    try:
-        vehicle = (db.select('vehicles', {'id': f'eq.{vehicle_id}', 'is_active': 'eq.true'}) or [None])[0]
-        driver = (db.select('drivers', {'id': f'eq.{driver_id}', 'is_active': 'eq.true'}) or [None])[0]
-        if not vehicle:
-            return fail('ТС не найдено в справочнике. Обновите список и выберите снова.', 400)
-        if not driver:
-            return fail('Водитель не найден в справочнике. Выберите себя снова.', 400)
-        open_session = open_session_for(vehicle_id)
-    except SupaError as e:
-        print(f'Submit lookup error: {e}')
-        return fail('База данных недоступна. Попробуйте позже.', 502)
-
-    mileage = to_int(f.get('mileage')) if vehicle['kind'] == 'truck' else None
-    moto_hours = to_int(f.get('moto_hours'))
-    decision = decide(kind, vehicle['kind'], open_session, driver_id, mileage, moto_hours)
-    if decision.action == 'reject':
-        return fail(decision.message, decision.http_status)
-
-    # Время осмотра — с телефона; если его нет или оно некорректно — время сервера
-    try:
-        inspected_at = datetime.fromisoformat(f.get('inspected_at', '').replace('Z', '+00:00'))
-        if inspected_at.tzinfo is None:
-            inspected_at = inspected_at.replace(tzinfo=APP_TZ)
-    except ValueError:
-        inspected_at = datetime.now(timezone.utc)
-    inspected_iso = inspected_at.isoformat()
+    manual = not vehicle_id and not driver_id
+    if manual:
+        plate = f.get('plate', '').strip().upper()
+        name = ' '.join(f.get('full_name', '').split())
+        vehicle_kind = f.get('vehicle_kind')
+        if not normalize_plate(plate) or len(plate) > 32:
+            return fail('Введите госномер (до 32 символов)', 400)
+        if not name or len(name) > 160:
+            return fail('Введите ФИО водителя (до 160 символов)', 400)
+        if vehicle_kind not in ('truck', 'trailer'):
+            return fail('Выберите тип ТС', 400)
+    elif not vehicle_id or not driver_id:
+        return fail('Укажите ТС и водителя', 400)
 
     # Фото
     photos = []  # (подпись, байты)
@@ -238,6 +257,57 @@ def submit():
             photos.append((f.get(f'photo_label_{i}', f'Фото {i + 1}').strip() or f'Фото {i + 1}', fb))
     if not photos:
         return fail('Нет фотографий', 400)
+
+    try:
+        if manual:
+            vehicle = lookup('vehicles', 'plate_norm', normalize_plate(plate))
+            driver = lookup('drivers', 'name_norm', normalize_name(name))
+        else:
+            # Совместимость с ранее установленными версиями приложения.
+            vehicle = lookup('vehicles', 'id', vehicle_id)
+            driver = lookup('drivers', 'id', driver_id)
+            if not vehicle or not driver:
+                return fail('ТС или водитель не найдены. Обновите приложение.', 400)
+            vehicle_kind = vehicle['kind']
+
+        if driver and not driver['is_active']:
+            return fail('Водитель в архиве. Обратитесь к администратору.', 400)
+        mileage = to_int(f.get('mileage')) if vehicle_kind == 'truck' else None
+        moto_hours = to_int(f.get('moto_hours'))
+        if not vehicle:
+            preliminary = decide(kind, vehicle_kind, None, None, mileage, moto_hours)
+            if preliminary.action == 'reject':
+                return fail(preliminary.message, preliminary.http_status)
+            vehicle = insert_or_reload('vehicles', 'plate_norm', {
+                'plate': plate, 'plate_norm': normalize_plate(plate), 'kind': vehicle_kind, 'is_active': True})
+        if not vehicle['is_active']:
+            return fail('ТС в архиве. Обратитесь к администратору.', 400)
+        if vehicle['kind'] != vehicle_kind:
+            return fail('Номер зарегистрирован для другого типа ТС. Проверьте номер и тип ТС.', 400)
+        vehicle_id = vehicle['id']
+        open_session = open_session_for(vehicle_id)
+        decision = decide(kind, vehicle_kind, open_session, driver and driver['id'], mileage, moto_hours)
+        if decision.action == 'reject':
+            return fail(decision.message, decision.http_status)
+        if not driver:
+            driver = insert_or_reload('drivers', 'name_norm', {
+                'full_name': name, 'name_norm': normalize_name(name), 'is_active': True})
+            if not driver['is_active']:
+                return fail('Водитель в архиве. Обратитесь к администратору.', 400)
+            decision = decide(kind, vehicle_kind, open_session, driver['id'], mileage, moto_hours)
+        driver_id = driver['id']
+    except SupaError as e:
+        print(f'Submit lookup error: {e}')
+        return fail('База данных недоступна. Попробуйте позже.', 502)
+
+    # Время осмотра — с телефона; если его нет или оно некорректно — время сервера
+    try:
+        inspected_at = datetime.fromisoformat(f.get('inspected_at', '').replace('Z', '+00:00'))
+        if inspected_at.tzinfo is None:
+            inspected_at = inspected_at.replace(tzinfo=APP_TZ)
+    except ValueError:
+        inspected_at = datetime.now(timezone.utc)
+    inspected_iso = inspected_at.isoformat()
 
     checks = [c for c in parse_json(f.get('checks'), []) if isinstance(c, dict) and c.get('status') in CHECK_ICONS]
     extra = parse_json(f.get('extra'), {})
