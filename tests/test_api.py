@@ -201,9 +201,9 @@ def test_trailer_uses_moto_hours_and_ignores_mileage(env):
     assert all(i['mileage'] is None for i in env['db'].t['inspections'])
 
 
-def test_requires_ids_and_photos(env):
+def test_requires_identity_and_photos(env):
     r = env['client'].post('/submit', data={'kind': 'acceptance'}, headers={'X-App-Token': 'test-token'})
-    assert r.status_code == 400 and 'обновите приложение' in r.get_json()['error'].lower()
+    assert r.status_code == 400 and 'госномер' in r.get_json()['error'].lower()
     r = submit(env, env['truck'], env['ivanov'], 'acceptance', '214400', photos=0)
     assert r.status_code == 400 and r.get_json()['error'] == 'Нет фотографий'
 
@@ -228,3 +228,39 @@ def test_health_details_reports_settings_without_secrets(env):
                                  'отпечаток': server.fingerprint('test-token')}
     assert body['SUPABASE_KEY'] == 'secret (верно)' and body['supabase'] == 'подключено'
     assert 'test-token' not in str(body) and 'sb_secret_x' not in str(body)
+
+
+def manual_submit(env, **fields):
+    data = dict(vehicle_id='', driver_id='', plate='АХ 9988-5', full_name=' Сидоров  Пётр ',
+                vehicle_kind='truck', kind='acceptance', mileage='12345')
+    data.update(fields)
+    return submit(env, env['truck'], env['ivanov'], **data)
+
+
+def test_manual_round_trip_without_directory_entries(env):
+    db = env['db']
+    assert manual_submit(env).status_code == 200
+    assert manual_submit(env, plate='ax99885', full_name='Другой водитель').status_code == 409
+    assert manual_submit(env, kind='return', plate='ax99885', full_name='сидоров петр',
+                         mileage='12346').status_code == 200
+    assert len(db.t['vehicles']) == len(db.t['drivers']) == 3
+    [session] = db.t['usage_sessions']
+    assert session['status'] == 'closed' and session['flags'] == []
+    assert session['driver_id'] == session['return_driver_id'] == db.t['drivers'][-1]['id']
+
+
+def test_manual_trailer_existing_driver_and_status(env):
+    assert manual_submit(env, vehicle_kind='trailer', mileage='', full_name='иванов Иван').status_code == 200
+    assert env['db'].t['inspections'][0]['driver_id'] == env['ivanov']['id']
+    url = '/api/vehicle-status?plate=ax99885'
+    assert env['client'].get(url).status_code == 401
+    result = env['client'].get(url, headers={'X-App-Token': 'test-token'}).get_json()
+    assert result['vehicle']['open_driver_name'] == 'Иванов Иван'
+
+
+@pytest.mark.parametrize('fields', [{'plate': ' -- '}, {'full_name': '  '}, {'photos': 0},
+                                    {'plate': 'AX54635', 'vehicle_kind': 'trailer'}, {'mileage': ''}])
+def test_invalid_manual_input_creates_no_records(env, fields):
+    assert manual_submit(env, **fields).status_code == 400
+    assert len(env['db'].t['vehicles']) == len(env['db'].t['drivers']) == 2
+    assert not env['db'].t['inspections']

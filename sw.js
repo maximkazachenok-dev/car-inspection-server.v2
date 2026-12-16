@@ -1,5 +1,5 @@
 // Пути относительные: приложение работает из любой папки (репозитория) на GitHub Pages
-const CACHE_NAME = 'vehicle-inspection-v2';
+const CACHE_NAME = 'vehicle-inspection-v3';
 const ASSETS = [
   './',
   './index.html',
